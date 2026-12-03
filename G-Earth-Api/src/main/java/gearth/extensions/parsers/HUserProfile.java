@@ -2,6 +2,8 @@ package gearth.extensions.parsers;
 
 import gearth.protocol.HPacket;
 
+import java.nio.charset.StandardCharsets;
+
 public class HUserProfile {
     private int id;
     private String username;
@@ -23,7 +25,7 @@ public class HUserProfile {
     public HUserProfile(HPacket packet) {
         id = packet.readInteger();
         username = packet.readString();
-        motto = packet.readString();
+        motto = packet.readString(StandardCharsets.UTF_8);
         figure = packet.readString();
         creationDate = packet.readString();
         achievementScore = packet.readInteger();
