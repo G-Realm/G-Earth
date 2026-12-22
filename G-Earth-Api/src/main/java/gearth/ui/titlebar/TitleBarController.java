@@ -7,6 +7,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.image.Image;
@@ -122,15 +123,25 @@ public class TitleBarController {
     public void showAlert() {
         if (alert != null) {
             alert.show();
-            Platform.runLater(() -> stage.sizeToScene());
+            Platform.runLater(this::sizeAlertToScene);
         }
     }
 
     public Optional<ButtonType> showAlertAndWait() {
         if (alert != null) {
-            Platform.runLater(() -> stage.sizeToScene());
+            Platform.runLater(this::sizeAlertToScene);
             return alert.showAndWait();
         }
         return Optional.empty();
+    }
+
+    private void sizeAlertToScene() {
+        DialogPane pane = alert.getDialogPane();
+        if (pane.getContent() == null && pane.getContentText() != null) {
+            // VBox measures DialogPane without a width, so it misses wrapped lines.
+            stage.getScene().getRoot().applyCss();
+            pane.setMinHeight(pane.prefHeight(pane.prefWidth(-1)));
+        }
+        stage.sizeToScene();
     }
 }

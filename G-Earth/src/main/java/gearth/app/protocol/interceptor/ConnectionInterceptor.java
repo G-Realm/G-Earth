@@ -1,6 +1,7 @@
 package gearth.app.protocol.interceptor;
 
 import gearth.app.misc.Cacher;
+import gearth.app.misc.OSValidator;
 import gearth.app.protocol.HConnection;
 import gearth.protocol.connection.HClient;
 import gearth.app.protocol.connection.HProxy;
@@ -13,6 +14,7 @@ import gearth.app.protocol.hostreplacer.hostsfile.HostReplacerFactory;
 import gearth.app.protocol.portchecker.PortChecker;
 import gearth.app.protocol.portchecker.PortCheckerFactory;
 import gearth.app.ui.titlebar.TitleBarAlert;
+import gearth.app.ui.translations.LanguageBundle;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -62,11 +64,8 @@ public class ConnectionInterceptor {
         if (!addToHosts()) {
             Platform.runLater(() -> {
                 try {
-                    final Alert alert = new Alert(Alert.AlertType.ERROR,
-                            "Unable to update the hosts configuration. On macOS, install or update the G-Earth privileged helper when prompted, then try again.",
-                            ButtonType.OK);
-
-                    alert.setHeaderText("Error modifying hosts file");
+                    final Alert alert = new Alert(Alert.AlertType.ERROR, hostsFileErrorMessage(), ButtonType.OK);
+                    alert.setHeaderText(LanguageBundle.get("alert.hosts.title"));
 
                     TitleBarAlert
                             .create(alert)
@@ -88,6 +87,16 @@ public class ConnectionInterceptor {
             clearAllProxies();
             throw e;
         }
+    }
+
+    private static String hostsFileErrorMessage() {
+        if (OSValidator.isMac()) {
+            return LanguageBundle.get("alert.hosts.macos");
+        }
+        if (OSValidator.isWindows()) {
+            return LanguageBundle.get("alert.hosts.windows");
+        }
+        return LanguageBundle.get("alert.hosts.unix");
     }
 
     public void stop(boolean forceRemoveFromHosts) {
