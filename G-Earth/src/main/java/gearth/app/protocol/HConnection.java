@@ -1,23 +1,26 @@
 package gearth.app.protocol;
 
+import java.io.IOException;
+import java.util.function.Consumer;
+
+import gearth.app.misc.OSValidator;
 import gearth.app.protocol.connection.HProxy;
 import gearth.app.protocol.connection.HState;
 import gearth.app.protocol.connection.packetsafety.PacketSafetyManager;
 import gearth.app.protocol.connection.packetsafety.SafePacketsContainer;
 import gearth.app.protocol.connection.proxy.ProxyProvider;
 import gearth.app.protocol.connection.proxy.ProxyProviderFactory;
+import gearth.app.protocol.connection.proxy.flash.macos.MacOSFlashClientPreparation;
 import gearth.app.protocol.connection.proxy.flash.unix.LinuxRawIpFlashProxyProvider;
 import gearth.app.protocol.connection.proxy.nitro.NitroProxyProvider;
 import gearth.app.protocol.connection.proxy.unity.UnityProxyProvider;
+import gearth.app.protocol.packethandler.PacketHandler;
 import gearth.app.services.extension_handler.ExtensionHandler;
 import gearth.misc.listenerpattern.Observable;
 import gearth.protocol.HMessage;
 import gearth.protocol.HPacket;
 import gearth.protocol.connection.HClient;
 import gearth.services.packet_info.PacketInfoManager;
-
-import java.io.IOException;
-import java.util.function.Consumer;
 
 public class HConnection {
 
@@ -63,14 +66,33 @@ public class HConnection {
 
     // autodetect mode
     public void start(HClient client) {
+        if (!prepareClient(client)) {
+            return;
+        }
         proxyProvider = proxyProviderFactory.provide(client);
         startMITM();
     }
 
     // manual input mode
     public void start(HClient client, String host, int port) {
+        if (!prepareClient(client)) {
+            return;
+        }
         proxyProvider = proxyProviderFactory.provide(client, host, port);
         startMITM();
+    }
+
+    private boolean prepareClient(HClient client) {
+        boolean prepared = client != HClient.FLASH
+                || !DECRYPTPACKETS
+                || !OSValidator.isMac()
+                || MacOSFlashClientPreparation.prepare();
+        if (!prepared) {
+            // Restore the idle UI after a failed preflight.
+            setState(HState.ABORTING);
+            setState(HState.NOT_CONNECTED);
+        }
+        return prepared;
     }
 
     public void startUnity() {
@@ -140,6 +162,22 @@ public class HConnection {
 
     public Observable<TrafficListener>[] getTrafficObservables() {
         return trafficObservables;
+    }
+
+    public int getCurrentIndex() {
+        HProxy proxy = this.proxy;
+        if (proxy == null) return 0;
+        PacketHandler inHandler = proxy.getInHandler();
+        if (inHandler != null) return inHandler.getCurrentIndex();
+        return 0;
+    }
+
+    public void notifyTrafficListeners(int order, HMessage message) {
+        ((Observable<TrafficListener>) trafficObservables[order]).fireEvent(listener -> {
+            message.getPacket().resetReadIndex();
+            listener.onCapture(message);
+        });
+        message.getPacket().resetReadIndex();
     }
 
     public int getServerPort() {

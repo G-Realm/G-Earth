@@ -10,12 +10,12 @@ Click here to [download](https://github.com/G-Realm/G-Earth/releases/latest) the
 
 |         | Windows | MacOS | Linux |
 |---------|:-------:|:-----:|:-----:|
-| Flash   |    ✅    |   ❌   |   ❌   |
-| Origins |    ✅    |  ⚠️   |   ❌   |
-| Unity   |    ✅    |   ❌   |   ❌   |
-| Nitro   |    ✅    | ️⚠️️  |   ❌   |
+| Flash   |    ✅    |  ✅  |  ✅<sup>1</sup>  |
+| Origins |    ✅    |  ✅  |   ❌   |
+| Unity   |    ✅    |  ❌  |   ❌   |
+| Nitro   |    ✅    |  ️✅  |   ❌   |
 
-The MacOS builds are currently broken.
+<sub>1: G-Earth needs write access to `/etc/hosts` and permission to read the client's memory (run as root, or set `kernel.yama.ptrace_scope=0`)</sub>
 
 # Features
 

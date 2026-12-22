@@ -2,6 +2,7 @@ package gearth.extensions.parsers;
 
 import gearth.protocol.HPacket;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,7 +24,7 @@ public class HEntity {
     public HEntity(HPacket packet) {
         id = packet.readInteger();
         name = packet.readString();
-        motto = packet.readString();
+        motto = packet.readString(StandardCharsets.UTF_8);
         figureId = packet.readString();
         index = packet.readInteger();
         tile = new HPoint(packet.readInteger(), packet.readInteger(),
@@ -78,7 +79,7 @@ public class HEntity {
     public void appendToPacket(HPacket packet) {
         packet.appendInt(id);
         packet.appendString(name);
-        packet.appendString(motto);
+        packet.appendString(motto, StandardCharsets.UTF_8);
         packet.appendString(figureId);
         packet.appendInt(index);
         packet.appendInt(tile.getX());

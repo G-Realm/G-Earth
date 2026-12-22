@@ -11,6 +11,10 @@
     -fx-fill: #ffff00;
 }
 
+.extension {
+    -fx-fill: #00ff88;
+}
+
 .timestamp {
     -fx-fill: #ffffff;
 }
@@ -35,6 +39,15 @@
 
 .structure, .skipped {
     -fx-fill: cyan;
+}
+
+.copy {
+    -fx-fill: #1d9e75;
+    -fx-font-weight: bold;
+}
+
+.copied {
+    -rtfx-background-color: rgba(55, 138, 221, 0.5);
 }
 
 .dark {

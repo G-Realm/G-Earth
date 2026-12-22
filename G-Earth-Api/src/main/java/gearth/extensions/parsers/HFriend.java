@@ -2,6 +2,7 @@ package gearth.extensions.parsers;
 
 import gearth.protocol.HPacket;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,7 +34,7 @@ public class HFriend {
         this.followingAllowed = packet.readBoolean();
         this.figure = packet.readString();
         this.categoryId = packet.readInteger();
-        this.motto = packet.readString();
+        this.motto = packet.readString(StandardCharsets.UTF_8);
         this.realName = packet.readString();
         this.facebookId = packet.readString();
         this.persistedMessageUser = packet.readBoolean();
@@ -50,7 +51,7 @@ public class HFriend {
         packet.appendBoolean(followingAllowed);
         packet.appendString(figure);
         packet.appendInt(categoryId);
-        packet.appendString(motto);
+        packet.appendString(motto, StandardCharsets.UTF_8);
         packet.appendString(realName);
         packet.appendString(facebookId);
         packet.appendBoolean(persistedMessageUser);
