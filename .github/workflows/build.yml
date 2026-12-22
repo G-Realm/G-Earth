@@ -30,7 +30,7 @@ jobs:
             jdk-package: 'jdk+fx'
             jdk-arch: 'x64'
             jdk-distribution: 'liberica'
-          - os: macos-latest
+          - os: macos-26-intel
             jdk-package: 'jdk+fx'
             jdk-arch: 'x64'
             jdk-distribution: 'liberica'
@@ -57,7 +57,7 @@ jobs:
           echo "TARGET_OS=windows" >> $GITHUB_ENV
         elif [[ "${{ matrix.os }}" == "ubuntu-latest" ]]; then
           echo "TARGET_OS=linux" >> $GITHUB_ENV
-        elif [[ "${{ matrix.os }}" == "macos-latest" ]]; then
+        elif [[ "${{ matrix.os }}" == macos-* ]]; then
           echo "TARGET_OS=mac" >> $GITHUB_ENV
         fi
 
