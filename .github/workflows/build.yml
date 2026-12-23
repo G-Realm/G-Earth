@@ -34,10 +34,11 @@ jobs:
             jdk-package: 'jdk+fx'
             jdk-arch: 'x64'
             jdk-distribution: 'liberica'
-          - os: macos-latest
-            jdk-package: 'jdk+fx'
-            jdk-arch: 'aarch64'
-            jdk-distribution: 'liberica'
+          # Temporarily disabled because macOS ARM64 runner shortages block releases.
+          # - os: macos-latest
+          #   jdk-package: 'jdk+fx'
+          #   jdk-arch: 'aarch64'
+          #   jdk-distribution: 'liberica'
           - os: ubuntu-latest
             jdk-package: 'jdk+fx'
             jdk-arch: 'x64'
