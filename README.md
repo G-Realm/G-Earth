@@ -11,6 +11,7 @@ Click here to [download](https://github.com/G-Realm/G-Earth/releases/latest) the
 |         | Windows | MacOS | Linux |
 |---------|:-------:|:-----:|:-----:|
 | Flash   |    ✅    |  ✅  |  ✅<sup>1</sup>  |
+| HTML5   |    ✅    |  ✅  |   ❌   |
 | Origins |    ✅    |  ✅  |   ❌   |
 | Unity   |    ✅    |  ❌  |   ❌   |
 | Nitro   |    ✅    |  ️✅  |   ❌   |

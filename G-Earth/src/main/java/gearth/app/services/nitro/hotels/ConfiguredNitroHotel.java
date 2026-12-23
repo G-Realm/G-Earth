@@ -2,6 +2,7 @@ package gearth.app.services.nitro.hotels;
 
 import gearth.app.services.nitro.NitroHotel;
 import gearth.app.services.nitro.NitroPacketModifier;
+import gearth.services.packet_info.PacketInfoManager;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -81,7 +82,7 @@ public final class ConfiguredNitroHotel extends NitroHotel {
     }
 
     @Override
-    public NitroPacketModifier createPacketModifier(String websocketUrl) {
+    public NitroPacketModifier createPacketModifier(final String websocketUrl, final PacketInfoManager packetInfoManager) {
         return null;
     }
 

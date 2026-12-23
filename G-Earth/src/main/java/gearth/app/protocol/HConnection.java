@@ -1,8 +1,5 @@
 package gearth.app.protocol;
 
-import java.io.IOException;
-import java.util.function.Consumer;
-
 import gearth.app.misc.OSValidator;
 import gearth.app.protocol.connection.HProxy;
 import gearth.app.protocol.connection.HState;
@@ -12,8 +9,6 @@ import gearth.app.protocol.connection.proxy.ProxyProvider;
 import gearth.app.protocol.connection.proxy.ProxyProviderFactory;
 import gearth.app.protocol.connection.proxy.flash.macos.MacOSFlashClientPreparation;
 import gearth.app.protocol.connection.proxy.flash.unix.LinuxRawIpFlashProxyProvider;
-import gearth.app.protocol.connection.proxy.nitro.NitroProxyProvider;
-import gearth.app.protocol.connection.proxy.unity.UnityProxyProvider;
 import gearth.app.protocol.packethandler.PacketHandler;
 import gearth.app.services.extension_handler.ExtensionHandler;
 import gearth.misc.listenerpattern.Observable;
@@ -22,6 +17,9 @@ import gearth.protocol.HPacket;
 import gearth.protocol.connection.HClient;
 import gearth.services.packet_info.PacketInfoManager;
 
+import java.io.IOException;
+import java.util.function.Consumer;
+
 public class HConnection {
 
     public static volatile boolean DECRYPTPACKETS = true;
@@ -29,7 +27,11 @@ public class HConnection {
 
     private volatile ExtensionHandler extensionHandler = null;
 
-    private volatile Observable<TrafficListener>[] trafficObservables = new Observable[]{new Observable<TrafficListener>(), new Observable<TrafficListener>(), new Observable<TrafficListener>()};
+    private volatile Observable<TrafficListener>[] trafficObservables = new Observable[]{
+            new Observable<TrafficListener>(),
+            new Observable<TrafficListener>(),
+            new Observable<TrafficListener>()
+    };
     private volatile Observable<StateChangeListener> stateObservable = new Observable<>();
     private volatile Observable<Consumer<Boolean>> developerModeChangeObservable = new Observable<>();
 
@@ -42,10 +44,9 @@ public class HConnection {
     private volatile boolean developerMode = false;
 
     public HConnection() {
-        HConnection selff = this;
         proxyProviderFactory = new ProxyProviderFactory(
-                proxy -> selff.proxy = proxy,
-                selff::setState,
+                proxy -> this.proxy = proxy,
+                this::setState,
                 this
         );
 
@@ -58,26 +59,28 @@ public class HConnection {
 
     private void setState(HState state) {
         if (state != this.state) {
-            HState buffer = this.state;
+            HState previousState = this.state;
             this.state = state;
-            stateObservable.fireEvent(l -> l.stateChanged(buffer, state));
+            stateObservable.fireEvent(listener -> listener.stateChanged(previousState, state));
         }
     }
 
-    // autodetect mode
+    // Autodetect the hotel.
     public void start(HClient client) {
         if (!prepareClient(client)) {
             return;
         }
+
         proxyProvider = proxyProviderFactory.provide(client);
         startMITM();
     }
 
-    // manual input mode
+    // Connect to a manually selected hotel.
     public void start(HClient client, String host, int port) {
         if (!prepareClient(client)) {
             return;
         }
+
         proxyProvider = proxyProviderFactory.provide(client, host, port);
         startMITM();
     }
@@ -87,33 +90,30 @@ public class HConnection {
                 || !DECRYPTPACKETS
                 || !OSValidator.isMac()
                 || MacOSFlashClientPreparation.prepare();
+
         if (!prepared) {
             // Restore the idle UI after a failed preflight.
             setState(HState.ABORTING);
             setState(HState.NOT_CONNECTED);
         }
+
         return prepared;
     }
 
     public void startUnity() {
-        HConnection selff = this;
-        proxyProvider = new UnityProxyProvider(proxy -> selff.proxy = proxy, selff::setState, this);
-        startMITM();
+        start(HClient.UNITY);
     }
 
     public void startNitro() {
-        HConnection selff = this;
-        proxyProvider = new NitroProxyProvider(proxy -> selff.proxy = proxy, selff::setState, this);
-        startMITM();
+        start(HClient.NITRO);
     }
 
     private void startMITM() {
         try {
             if (proxyProvider != null) {
                 proxyProvider.start();
-            }
-            else {
-                // trigger UI update
+            } else {
+                // Trigger a UI update when no provider is available.
                 setState(HState.ABORTING);
                 setState(HState.NOT_CONNECTED);
             }
@@ -124,7 +124,7 @@ public class HConnection {
         }
     }
 
-    public void abort()	{
+    public void abort() {
         if (proxyProvider != null) {
             proxyProvider.abort();
             proxyProvider = null;
@@ -146,6 +146,7 @@ public class HConnection {
     public void addTrafficListener(int order, TrafficListener listener) {
         ((Observable<TrafficListener>) trafficObservables[order]).addListener(listener);
     }
+
     public void removeTrafficListener(TrafficListener listener) {
         ((Observable<TrafficListener>) trafficObservables[0]).removeListener(listener);
         ((Observable<TrafficListener>) trafficObservables[1]).removeListener(listener);
@@ -166,10 +167,12 @@ public class HConnection {
 
     public int getCurrentIndex() {
         HProxy proxy = this.proxy;
-        if (proxy == null) return 0;
+        if (proxy == null) {
+            return 0;
+        }
+
         PacketHandler inHandler = proxy.getInHandler();
-        if (inHandler != null) return inHandler.getCurrentIndex();
-        return 0;
+        return inHandler == null ? 0 : inHandler.getCurrentIndex();
     }
 
     public void notifyTrafficListeners(int order, HMessage message) {
@@ -181,58 +184,81 @@ public class HConnection {
     }
 
     public int getServerPort() {
-        if (proxy == null) return -1;
+        if (proxy == null) {
+            return -1;
+        }
+
         return proxy.getIntercept_port();
     }
+
     public String getServerHost() {
-        if (proxy == null) return "<auto-detect>";
+        if (proxy == null) {
+            return "<auto-detect>";
+        }
+
         return proxy.getActual_domain();
     }
+
     public String getDomain() {
-        if (proxy == null) return "<auto-detect>";
+        if (proxy == null) {
+            return "<auto-detect>";
+        }
+
         return proxy.getInput_domain();
     }
 
-
     public boolean sendToClient(HPacket packet) {
-        if (!canSendPacket(HMessage.Direction.TOCLIENT, packet)) return false;
+        if (!canSendPacket(HMessage.Direction.TOCLIENT, packet)) {
+            return false;
+        }
+
         return proxy.sendToClient(packet);
     }
 
     public boolean sendToServer(HPacket packet) {
-        if (!canSendPacket(HMessage.Direction.TOSERVER, packet)) return false;
+        if (!canSendPacket(HMessage.Direction.TOSERVER, packet)) {
+            return false;
+        }
+
         return proxy.sendToServer(packet);
     }
 
     public boolean canSendPacket(HMessage.Direction direction, HPacket packet) {
-        return isPacketSendingAllowed(direction, packet) && (developerMode || isPacketSendingSafe(direction, packet));
+        return isPacketSendingAllowed(direction, packet)
+                && (developerMode || isPacketSendingSafe(direction, packet));
     }
 
     public boolean isPacketSendingAllowed(HMessage.Direction direction, HPacket packet) {
-        if (state != HState.CONNECTED) return false;
-
-        HProxy proxy = this.proxy;
-        if (proxy == null) return false;
-        if (packet.isCorrupted()) return false;
+        if (state != HState.CONNECTED || proxy == null || packet.isCorrupted()) {
+            return false;
+        }
 
         if (!packet.isPacketComplete()) {
             PacketInfoManager packetInfoManager = getPacketInfoManager();
             packet.completePacket(packetInfoManager);
 
-            return packet.isPacketComplete() &&
-                    (packet.canSendToClient() || direction != HMessage.Direction.TOCLIENT) &&
-                    (packet.canSendToServer() || direction != HMessage.Direction.TOSERVER);
+            return packet.isPacketComplete()
+                    && (packet.canSendToClient() || direction != HMessage.Direction.TOCLIENT)
+                    && (packet.canSendToServer() || direction != HMessage.Direction.TOSERVER);
         }
 
         return true;
     }
 
     public boolean isPacketSendingSafe(HMessage.Direction direction, HPacket packet) {
-        if (proxy == null) return true; // do not mark unsafe, but won't pass "isPacketSendingAllowed()" check
-        String hotelVersion = proxy.getHotelVersion();
-        if (hotelVersion == null) return true;
+        // isPacketSendingAllowed already prevents sends while disconnected.
+        if (proxy == null) {
+            return true;
+        }
 
-        SafePacketsContainer packetsContainer = PacketSafetyManager.PACKET_SAFETY_MANAGER.getPacketContainer(hotelVersion);
+        String hotelVersion = proxy.getHotelVersion();
+        if (hotelVersion == null) {
+            return true;
+        }
+
+        SafePacketsContainer packetsContainer = PacketSafetyManager.PACKET_SAFETY_MANAGER
+                .getPacketContainer(hotelVersion);
+
         return packetsContainer.isPacketSafe(packet.headerId(), direction);
     }
 
@@ -249,6 +275,7 @@ public class HConnection {
         if (proxy == null) {
             return "";
         }
+
         return proxy.getIntercept_host();
     }
 
@@ -256,6 +283,7 @@ public class HConnection {
         if (proxy == null) {
             return -1;
         }
+
         return proxy.getIntercept_port();
     }
 
@@ -263,6 +291,7 @@ public class HConnection {
         if (proxy == null) {
             return "";
         }
+
         return proxy.getHotelVersion();
     }
 
@@ -270,6 +299,7 @@ public class HConnection {
         if (proxy == null) {
             return "";
         }
+
         return proxy.getClientIdentifier();
     }
 
@@ -277,6 +307,7 @@ public class HConnection {
         if (proxy == null) {
             return null;
         }
+
         return proxy.getHClient();
     }
 
@@ -284,12 +315,13 @@ public class HConnection {
         if (proxy == null) {
             return null;
         }
+
         return proxy.getPacketInfoManager();
     }
 
     public boolean isRawIpMode() {
+        // WindowsRawIpProxyProvider extends LinuxRawIpProxyProvider.
         return proxyProvider != null && proxyProvider instanceof LinuxRawIpFlashProxyProvider;
-        // WindowsRawIpProxyProvider extends LinuxRawIpProxyProvider
     }
 
     public ProxyProvider getProxyProvider() {

@@ -3,6 +3,7 @@ package gearth.app.services.nitro.hotels;
 import gearth.app.protocol.connection.proxy.nitro.NitroPacketEvent;
 import gearth.app.services.nitro.NitroHotel;
 import gearth.app.services.nitro.NitroPacketModifier;
+import gearth.services.packet_info.PacketInfoManager;
 
 import java.util.Collections;
 
@@ -15,7 +16,7 @@ public class HubbeSt extends NitroHotel {
     }
 
     @Override
-    public NitroPacketModifier createPacketModifier(String websocketUrl) {
+    public NitroPacketModifier createPacketModifier(final String websocketUrl, final PacketInfoManager packetInfoManager) {
         return new HubbeStModifier();
     }
 

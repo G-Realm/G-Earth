@@ -10,6 +10,7 @@ import gearth.app.protocol.connection.proxy.http.HttpProxyManager;
 import gearth.app.protocol.connection.proxy.nitro.http.NitroHttpProxyIntercept;
 import gearth.app.protocol.connection.proxy.nitro.websocket.NitroWebsocketHandler;
 import gearth.app.services.nitro.NitroHotelManager;
+import gearth.protocol.connection.HClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,11 +28,11 @@ public class NitroProxyProvider implements ProxyProvider, StateChangeListener {
     private final HttpProxyManager nitroHttpProxy;
     private final AtomicBoolean abortLock;
 
-    public NitroProxyProvider(HProxySetter proxySetter, HStateSetter stateSetter, HConnection connection) {
+    public NitroProxyProvider(HClient clientType, HProxySetter proxySetter, HStateSetter stateSetter, HConnection connection) {
         this.stateSetter = stateSetter;
         this.connection = connection;
-        this.nitroHotelManager = new NitroHotelManager();
-        this.nitroWebsocketHandler = new NitroWebsocketHandler(this.nitroHotelManager, proxySetter, stateSetter, connection);
+        this.nitroHotelManager = new NitroHotelManager(clientType);
+        this.nitroWebsocketHandler = new NitroWebsocketHandler(clientType, proxySetter, stateSetter, connection);
         this.nitroHttpProxy = new HttpProxyManager();
         this.abortLock = new AtomicBoolean();
     }
@@ -40,60 +41,57 @@ public class NitroProxyProvider implements ProxyProvider, StateChangeListener {
     public void start() throws IOException {
         connection.getStateObservable().addListener(this);
 
-        logger.info("Starting nitro http proxy");
+        logger.info("Starting {} HTTP proxy", nitroHotelManager.getClientType());
 
-        if (!nitroHttpProxy.start(new NitroHttpProxyIntercept(nitroHotelManager, nitroWebsocketHandler))) {
-            logger.error("Failed to start nitro proxy");
+        final NitroHttpProxyIntercept intercept = new NitroHttpProxyIntercept(nitroHotelManager, nitroWebsocketHandler);
+
+        if (!nitroHttpProxy.start(intercept)) {
+            logger.error("Failed to start {} proxy", nitroHotelManager.getClientType());
             abort();
             return;
         }
 
-        logger.info("Nitro http proxy started");
+        logger.info("{} HTTP proxy started", nitroHotelManager.getClientType());
 
         stateSetter.setState(HState.WAITING_FOR_CLIENT);
     }
 
     @Override
     public void abort() {
-        if (abortLock.get()) {
-            return;
-        }
-
         if (!abortLock.compareAndSet(false, true)) {
             return;
         }
 
-        logger.info("Aborting nitro proxy");
+        logger.info("Aborting {} proxy", nitroHotelManager.getClientType());
 
         stateSetter.setState(HState.ABORTING);
 
         new Thread(() -> {
-            logger.info("Stopping nitro http proxy");
+            logger.info("Stopping {} HTTP proxy", nitroHotelManager.getClientType());
 
             try {
                 nitroHttpProxy.stop();
             } catch (Exception e) {
-                logger.error("Failed to stop nitro http proxy", e);
+                logger.error("Failed to stop {} HTTP proxy", nitroHotelManager.getClientType(), e);
             }
 
             stateSetter.setState(HState.NOT_CONNECTED);
 
             connection.getStateObservable().removeListener(this);
 
-            logger.info("Nitro proxy stopped");
+            logger.info("{} proxy stopped", nitroHotelManager.getClientType());
         }).start();
     }
 
     @Override
     public void stateChanged(HState oldState, HState newState) {
         if (oldState == HState.WAITING_FOR_CLIENT && newState == HState.CONNECTED) {
-            // Unregister but do not stop http proxy.
-            // We are not stopping the http proxy itself because the hotel websocket is connected to it.
+            // Stop routing new browser requests through the proxy while keeping the game socket open.
             nitroHttpProxy.pause();
-            logger.info("Nitro proxy paused");
+            logger.info("{} proxy paused", nitroHotelManager.getClientType());
         }
 
-        // Catch setState ABORTING inside NitroWebsocketClient.
+        // The WebSocket handler also requests an abort when the game socket closes.
         if (newState == HState.ABORTING) {
             abort();
         }

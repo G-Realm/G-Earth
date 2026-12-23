@@ -18,7 +18,7 @@ public class NitroNettySession extends WebNettySession {
     }
 
     @Override
-    public boolean send(byte[] buffer) throws IOException {
+    public synchronized boolean send(byte[] buffer) throws IOException {
         final NitroPacketEvent event = new NitroPacketEvent(buffer);
 
         if (this.modifier != null) {
@@ -33,6 +33,16 @@ public class NitroNettySession extends WebNettySession {
             return true;
         }
 
-        return super.send(event.buffer);
+        if (!super.send(event.buffer)) {
+            return false;
+        }
+
+        for (final byte[] followUpBuffer : event.getFollowUpBuffers()) {
+            if (!super.send(followUpBuffer)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

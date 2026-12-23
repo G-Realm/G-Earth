@@ -4,5 +4,6 @@ public enum HClient {
     UNITY,
     FLASH,
     NITRO,
-    SHOCKWAVE
+    SHOCKWAVE,
+    HTML5
 }

@@ -1,32 +1,33 @@
 package gearth.app.protocol.connection.proxy.nitro.websocket;
 
 import gearth.app.protocol.HConnection;
-import gearth.app.protocol.connection.proxy.nitro.NitroPacketEvent;
-import gearth.protocol.HMessage;
 import gearth.app.protocol.StateChangeListener;
-import gearth.protocol.connection.HClient;
 import gearth.app.protocol.connection.HProxy;
 import gearth.app.protocol.connection.HProxySetter;
 import gearth.app.protocol.connection.HState;
 import gearth.app.protocol.connection.HStateSetter;
 import gearth.app.protocol.connection.proxy.nitro.NitroConstants;
+import gearth.app.protocol.connection.proxy.nitro.NitroPacketEvent;
 import gearth.app.protocol.connection.proxy.nitro.NitroPacketQueue;
 import gearth.app.protocol.packethandler.nitro.NitroPacketHandler;
 import gearth.app.services.nitro.NitroHotel;
-import gearth.app.services.nitro.NitroHotelManager;
 import gearth.app.services.nitro.NitroPacketModifier;
+import gearth.protocol.HMessage;
+import gearth.protocol.connection.HClient;
+import gearth.services.packet_info.PacketInfoManager;
 import io.netty.channel.Channel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class NitroWebsocketHandler implements NitroWebsocketCallback, StateChangeListener {
 
     private static final Logger logger = LoggerFactory.getLogger(NitroWebsocketHandler.class);
 
-    private final NitroHotelManager nitroHotelManager;
+    private final HClient clientType;
     private final HProxySetter proxySetter;
     private final HStateSetter stateSetter;
     private final HConnection connection;
@@ -39,36 +40,56 @@ public class NitroWebsocketHandler implements NitroWebsocketCallback, StateChang
     private final AtomicBoolean isAborting;
 
     private NitroPacketModifier packetModifier;
-    private boolean isHandshakeComplete;
+    private volatile boolean isHandshakeComplete;
 
-    public NitroWebsocketHandler(NitroHotelManager nitroHotelManager, HProxySetter proxySetter, HStateSetter stateSetter, HConnection connection) {
-        this.nitroHotelManager = nitroHotelManager;
+    public NitroWebsocketHandler(HClient clientType, HProxySetter proxySetter,
+                                 HStateSetter stateSetter, HConnection connection) {
+        this.clientType = clientType;
         this.proxySetter = proxySetter;
         this.stateSetter = stateSetter;
         this.connection = connection;
+
         this.clientSessionProvider = new NitroNettySessionProvider();
-        this.clientPacketHandler = new NitroPacketHandler(HMessage.Direction.TOCLIENT, this.clientSessionProvider, connection.getExtensionHandler(), connection.getTrafficObservables());
+        this.clientPacketHandler = new NitroPacketHandler(
+                HMessage.Direction.TOCLIENT,
+                this.clientSessionProvider,
+                connection.getExtensionHandler(),
+                connection.getTrafficObservables()
+        );
+
         this.serverSessionProvider = new NitroNettySessionProvider();
-        this.serverPacketHandler = new NitroPacketHandler(HMessage.Direction.TOSERVER, this.serverSessionProvider, connection.getExtensionHandler(), connection.getTrafficObservables());
+        this.serverPacketHandler = new NitroPacketHandler(
+                HMessage.Direction.TOSERVER,
+                this.serverSessionProvider,
+                connection.getExtensionHandler(),
+                connection.getTrafficObservables()
+        );
+
         this.packetQueue = new NitroPacketQueue(this.serverPacketHandler);
         this.shutdownLock = new AtomicBoolean();
         this.isAborting = new AtomicBoolean(false);
     }
 
     @Override
-    public void onConnected(String websocketUrl, Channel client, Channel server) {
-        logger.info("Nitro websocket connected");
+    public void onConnected(NitroHotel hotel, String websocketUrl, String release,
+                            Channel client, Channel server) {
+        logger.info("{} websocket connected", clientType);
 
-        // Setup sessions.
+        final HProxy proxy = createProxy(websocketUrl, release);
+        setupSessions(hotel, websocketUrl, proxy.getPacketInfoManager(), client, server);
+        proxySetter.setProxy(proxy);
+
+        connection.getStateObservable().addListener(this);
+        stateSetter.setState(HState.CONNECTED);
+    }
+
+    private void setupSessions(NitroHotel hotel, String websocketUrl,
+                               PacketInfoManager packetInfoManager, Channel client, Channel server) {
         final NitroNettySession clientSession = new NitroNettySession(client);
         final NitroNettySession serverSession = new NitroNettySession(server);
 
-        // Setup nitro hotel.
-        final String normalizedWebsocketUrl = NitroHotelManager.normalizeWebsocketUrl(websocketUrl);
-        final NitroHotel nitroHotel = this.nitroHotelManager.getByWebsocketOrNull(normalizedWebsocketUrl);
-
-        if (nitroHotel != null) {
-            final NitroPacketModifier modifier = nitroHotel.createPacketModifier(normalizedWebsocketUrl);
+        if (hotel != null) {
+            final NitroPacketModifier modifier = hotel.createPacketModifier(websocketUrl, packetInfoManager);
 
             if (modifier != null) {
                 this.packetModifier = modifier;
@@ -77,41 +98,45 @@ public class NitroWebsocketHandler implements NitroWebsocketCallback, StateChang
                 serverSession.setModifier(data -> this.packetModifier.gearthToServer(data));
             }
 
-            logger.info("Detected hotel as {}, using a custom nitro configuration", nitroHotel.getName());
+            logger.info("Using {} configuration for {}", hotel.getName(), clientType);
         } else {
             logger.info("Using default nitro configuration");
         }
 
         this.clientSessionProvider.setSession(clientSession);
         this.serverSessionProvider.setSession(serverSession);
+    }
 
-        // Setup proxy.
-        final HProxy proxy = new HProxy(HClient.NITRO, "", "", -1, -1, "");
+    private HProxy createProxy(String websocketUrl, String release) {
+        final HProxy proxy;
+        final String identifier;
 
-        proxy.verifyProxy(
-                this.clientPacketHandler,
-                this.serverPacketHandler,
-                NitroConstants.WEBSOCKET_REVISION,
-                NitroConstants.WEBSOCKET_CLIENT_IDENTIFIER
-        );
+        if (clientType == HClient.HTML5) {
+            final URI endpoint = URI.create(websocketUrl);
+            final String host = endpoint.getHost();
+            int port = endpoint.getPort();
 
-        proxySetter.setProxy(proxy);
+            if (port == -1) {
+                port = "wss".equalsIgnoreCase(endpoint.getScheme()) ? 443 : 80;
+            }
 
-        // Register state listener.
-        this.connection.getStateObservable().addListener(this);
+            proxy = new HProxy(clientType, host, host, port, port, "");
+            identifier = clientType.name();
+        } else {
+            proxy = new HProxy(clientType, "", "", -1, -1, "");
+            identifier = NitroConstants.WEBSOCKET_CLIENT_IDENTIFIER;
+        }
 
-        // Set state to connected.
-        this.stateSetter.setState(HState.CONNECTED);
+        proxy.verifyProxy(clientPacketHandler, serverPacketHandler, release, identifier);
+        return proxy;
     }
 
     @Override
     public void onHandshakeComplete() {
         logger.info("Websocket handshake completed");
 
-        // Mark handshake as complete.
         this.isHandshakeComplete = true;
 
-        // Handle queued packets.
         try {
             packetQueue.flushAndAct();
         } catch (IOException e) {
@@ -185,21 +210,17 @@ public class NitroWebsocketHandler implements NitroWebsocketCallback, StateChang
     }
 
     /**
-     * Shutdown all connections and reset the program state.
+     * Shut down all connections and reset the program state.
      */
     public void shutdownProxy() {
-        if (shutdownLock.get()) {
+        if (!shutdownLock.compareAndSet(false, true)) {
             return;
         }
 
-        if (shutdownLock.compareAndSet(false, true)) {
-            // Reset program state.
-            this.proxySetter.setProxy(null);
+        this.proxySetter.setProxy(null);
 
-            // Check if we are already aborting.
-            if (!this.isAborting.get()) {
-                this.stateSetter.setState(HState.ABORTING);
-            }
+        if (!this.isAborting.get()) {
+            this.stateSetter.setState(HState.ABORTING);
         }
     }
 

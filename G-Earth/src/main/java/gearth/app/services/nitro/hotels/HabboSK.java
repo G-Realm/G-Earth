@@ -6,6 +6,7 @@ import gearth.protocol.HPacketFormat;
 import gearth.app.protocol.crypto.RC4;
 import gearth.app.services.nitro.NitroHotel;
 import gearth.app.services.nitro.NitroPacketModifier;
+import gearth.services.packet_info.PacketInfoManager;
 import org.bouncycastle.util.encoders.Hex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,7 +30,7 @@ public class HabboSK extends NitroHotel {
     }
 
     @Override
-    public NitroPacketModifier createPacketModifier(String websocketUrl) {
+    public NitroPacketModifier createPacketModifier(final String websocketUrl, final PacketInfoManager packetInfoManager) {
         return new HabboSKPacketModifier();
     }
 

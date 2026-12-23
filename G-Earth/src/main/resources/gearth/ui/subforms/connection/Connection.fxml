@@ -13,7 +13,9 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.text.Font?>
 
-<GridPane alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="258.0" prefWidth="650.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gearth.app.ui.subforms.connection.ConnectionController">
+<GridPane alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308"
+          prefHeight="258.0" prefWidth="650.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="gearth.app.ui.subforms.connection.ConnectionController">
     <columnConstraints>
         <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
     </columnConstraints>
@@ -86,12 +88,16 @@
                     <RowConstraints />
                     <RowConstraints />
                 </rowConstraints>
-                <CheckBox fx:id="cbx_autodetect" mnemonicParsing="false" selected="true" text="Auto-detect" textAlignment="CENTER" textFill="#000000a9" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                <CheckBox fx:id="cbx_autodetect" mnemonicParsing="false" selected="true" text="Auto-detect"
+                          textAlignment="CENTER" textFill="#000000a9" wrapText="true"
+                          GridPane.columnIndex="1" GridPane.rowIndex="3">
                     <GridPane.margin>
                         <Insets left="-5.0" />
                     </GridPane.margin>
                 </CheckBox>
-                <Button fx:id="btnConnect" alignment="CENTER" maxWidth="1.7976931348623157E308" onAction="#btnConnect_clicked" text="Connect" GridPane.halignment="CENTER" GridPane.rowIndex="3" GridPane.valignment="CENTER">
+                <Button fx:id="btnConnect" alignment="CENTER" maxWidth="1.7976931348623157E308"
+                        onAction="#btnConnect_clicked" text="Connect"
+                        GridPane.halignment="CENTER" GridPane.rowIndex="3" GridPane.valignment="CENTER">
                     <GridPane.margin>
                         <Insets left="15.0" right="15.0" />
                     </GridPane.margin>
@@ -103,88 +109,69 @@
                 <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
             </columnConstraints>
             <rowConstraints>
-            <RowConstraints maxHeight="54.0" minHeight="10.0" prefHeight="39.0" vgrow="SOMETIMES" />
-                <RowConstraints maxHeight="74.0" minHeight="10.0" prefHeight="61.0" vgrow="SOMETIMES" />
+                <RowConstraints maxHeight="54.0" minHeight="10.0" prefHeight="50.0" vgrow="SOMETIMES" />
+                <RowConstraints maxHeight="74.0" minHeight="10.0" prefHeight="50.0" vgrow="SOMETIMES" />
             </rowConstraints>
             <GridPane.margin>
                 <Insets bottom="14.0" left="20.0" right="15.0" top="17.0" />
             </GridPane.margin>
-         <children>
-            <GridPane GridPane.rowIndex="1">
-              <columnConstraints>
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-              </columnConstraints>
-              <rowConstraints>
-                <RowConstraints maxHeight="83.0" minHeight="10.0" prefHeight="19.0" vgrow="SOMETIMES" />
-                <RowConstraints maxHeight="86.0" minHeight="10.0" prefHeight="40.0" vgrow="SOMETIMES" />
-              </rowConstraints>
-               <children>
-                  <Label fx:id="lblHotelVersion" text="Hotel version:" textFill="#000000cc" />
-                  <TextField fx:id="txtfield_hotelversion" editable="false" prefHeight="17.0" prefWidth="285.0" GridPane.rowIndex="1">
-                     <opaqueInsets>
-                        <Insets />
-                     </opaqueInsets>
-                     <GridPane.margin>
-                        <Insets right="16.0" />
-                     </GridPane.margin>
-                  </TextField>
-               </children>
-               <GridPane.margin>
-                  <Insets left="12.0" right="10.0" top="5.0" />
-               </GridPane.margin>
-            </GridPane>
-            <GridPane fx:id="grd_clientSelection" prefHeight="26.0" prefWidth="286.0" style="-fx-border-color: #888888; -fx-border-width: 0 0 1 0;">
-               <columnConstraints>
-                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="149.0" minWidth="10.0" prefWidth="76.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="177.0" minWidth="44.0" prefWidth="57.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="133.0" minWidth="8.0" prefWidth="65.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" maxWidth="242.0" minWidth="10.0" prefWidth="54.0" />
-                  <ColumnConstraints />
-               </columnConstraints>
-               <rowConstraints>
-                  <RowConstraints minHeight="20.0" prefHeight="34.0" vgrow="SOMETIMES" />
-               </rowConstraints>
-               <children>
-                  <Label fx:id="lblClient" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="22.0" prefWidth="94.0" text="Client type:" textFill="#000000cd">
-                     <padding>
-                        <Insets left="8.0" />
-                     </padding>
-                     <GridPane.margin>
-                        <Insets right="-20.0" />
-                     </GridPane.margin>
-                  </Label>
-                  <RadioButton fx:id="rd_unity" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="22.0" prefWidth="54.0" text="Unity" GridPane.columnIndex="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS">
-                     <toggleGroup>
-                        <ToggleGroup fx:id="tgl_clientMode" />
-                     </toggleGroup>
-                     <GridPane.margin>
-                        <Insets />
-                     </GridPane.margin>
-                  </RadioButton>
-                  <RadioButton fx:id="rd_flash" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="35.0" prefWidth="54.0" selected="true" text="Flash" toggleGroup="$tgl_clientMode" GridPane.columnIndex="1">
-                     <GridPane.margin>
-                        <Insets />
-                     </GridPane.margin>
-                  </RadioButton>
-                  <RadioButton fx:id="rd_origins" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="22.0" prefWidth="71.0" text="Origins" toggleGroup="$tgl_clientMode" GridPane.columnIndex="2">
-                     <GridPane.margin>
-                        <Insets />
-                     </GridPane.margin>
-                  </RadioButton>
-                  <RadioButton fx:id="rd_nitro" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" prefHeight="22.0" prefWidth="74.0" text="Nitro" toggleGroup="$tgl_clientMode" GridPane.columnIndex="4">
-                     <GridPane.margin>
-                        <Insets />
-                     </GridPane.margin>
-                  </RadioButton>
-               </children>
-               <padding>
-                  <Insets bottom="8.0" top="8.0" />
-               </padding>
-            </GridPane>
-         </children>
-         <padding>
-            <Insets bottom="5.0" />
-         </padding>
+            <children>
+                <GridPane GridPane.rowIndex="1">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints maxHeight="83.0" minHeight="10.0" prefHeight="19.0" vgrow="SOMETIMES" />
+                        <RowConstraints maxHeight="86.0" minHeight="10.0" prefHeight="40.0" vgrow="SOMETIMES" />
+                    </rowConstraints>
+                    <children>
+                        <Label fx:id="lblHotelVersion" text="Hotel version:" textFill="#000000cc" />
+                        <TextField fx:id="txtfield_hotelversion" editable="false"
+                                   prefHeight="17.0" prefWidth="285.0" GridPane.rowIndex="1">
+                            <opaqueInsets>
+                                <Insets />
+                            </opaqueInsets>
+                            <GridPane.margin>
+                                <Insets right="16.0" />
+                            </GridPane.margin>
+                        </TextField>
+                    </children>
+                    <GridPane.margin>
+                        <Insets left="12.0" right="10.0" top="5.0" />
+                    </GridPane.margin>
+                </GridPane>
+                <GridPane fx:id="grd_clientSelection" alignment="CENTER_LEFT" vgap="3.0"
+                          style="-fx-border-color: #888888; -fx-border-width: 0 0 1 0;">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints />
+                    </columnConstraints>
+                    <Label fx:id="lblClient" text="Client type:" textFill="#000000cd" GridPane.columnSpan="5" />
+                    <RadioButton fx:id="rd_flash" mnemonicParsing="false" selected="true"
+                                 text="Flash" GridPane.rowIndex="1">
+                        <toggleGroup>
+                            <ToggleGroup fx:id="tgl_clientMode" />
+                        </toggleGroup>
+                    </RadioButton>
+                    <RadioButton fx:id="rd_html5" mnemonicParsing="false" text="HTML5"
+                                 toggleGroup="$tgl_clientMode" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    <RadioButton fx:id="rd_origins" mnemonicParsing="false" text="Origins"
+                                 toggleGroup="$tgl_clientMode" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                    <RadioButton fx:id="rd_unity" mnemonicParsing="false" text="Unity"
+                                 toggleGroup="$tgl_clientMode" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                    <RadioButton fx:id="rd_nitro" mnemonicParsing="false" text="Nitro"
+                                 toggleGroup="$tgl_clientMode" GridPane.columnIndex="4" GridPane.rowIndex="1" />
+                    <padding>
+                        <Insets left="12.0" right="12.0" />
+                    </padding>
+                </GridPane>
+            </children>
+            <padding>
+                <Insets bottom="5.0" />
+            </padding>
         </GridPane>
     </GridPane>
     <GridPane alignment="TOP_LEFT" GridPane.rowIndex="1">
@@ -218,12 +205,19 @@
                     <Font size="12.0" />
                 </font>
             </Label>
-            <Label fx:id="lblState" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-border-color: #888888; -fx-border-radius: 5px;" text="Not connected" textAlignment="CENTER" textFill="#000000d1" GridPane.halignment="CENTER" GridPane.hgrow="ALWAYS" GridPane.rowIndex="1" GridPane.valignment="CENTER" GridPane.vgrow="ALWAYS">
+            <Label fx:id="lblState" alignment="CENTER" maxHeight="1.7976931348623157E308"
+                   maxWidth="1.7976931348623157E308"
+                   style="-fx-border-color: #888888; -fx-border-radius: 5px;"
+                   text="Not connected" textAlignment="CENTER" textFill="#000000d1"
+                   GridPane.halignment="CENTER" GridPane.hgrow="ALWAYS" GridPane.rowIndex="1"
+                   GridPane.valignment="CENTER" GridPane.vgrow="ALWAYS">
                 <GridPane.margin>
                     <Insets />
                 </GridPane.margin>
             </Label>
-            <CheckBox fx:id="cbx_keepRunningInBackground" mnemonicParsing="false" text="Keep running in background" textFill="#000000a9" GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
+            <CheckBox fx:id="cbx_keepRunningInBackground" mnemonicParsing="false"
+                      text="Keep running in background" textFill="#000000a9"
+                      GridPane.rowIndex="2" GridPane.valignment="BOTTOM">
                 <GridPane.margin>
                     <Insets left="2.0" top="4.0" />
                 </GridPane.margin>

@@ -1,5 +1,9 @@
 package gearth.app.protocol.connection.proxy.nitro;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 public class NitroPacketEvent {
 
     /**
@@ -21,7 +25,21 @@ public class NitroPacketEvent {
      */
     public boolean cancel;
 
+    /**
+     * Buffers to send as separate transport writes immediately after {@link #buffer}.
+     * This only applies to packets going out of G-Earth and is ignored when the event is cancelled.
+     */
+    private final List<byte[]> followUpBuffers = new ArrayList<>();
+
     public NitroPacketEvent(byte[] buffer) {
         this.buffer = buffer;
+    }
+
+    public void addFollowUpBuffer(final byte[] buffer) {
+        followUpBuffers.add(Objects.requireNonNull(buffer, "buffer"));
+    }
+
+    public List<byte[]> getFollowUpBuffers() {
+        return followUpBuffers;
     }
 }
