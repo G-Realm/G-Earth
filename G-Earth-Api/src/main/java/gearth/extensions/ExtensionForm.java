@@ -66,6 +66,9 @@ public abstract class ExtensionForm extends ExtensionBase {
      */
     public final void onClick(){
         Platform.runLater(() -> {
+            if (primaryStage.isIconified()) {
+                primaryStage.setIconified(false);
+            }
             primaryStage.show();
             primaryStage.requestFocus();
             primaryStage.toFront();
